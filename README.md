@@ -2,12 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Two agent skills (`artifact-page` and `artifact-game`) plus 14 zero-build HTML references that stop AI agents from outputting generic white-card webpages and laggy mini-games.
+Two zero-dependency Agent Skills (`artifact-page` and `artifact-game`) plus 14 zero-build HTML references that turn generic AI webpages and laggy canvas toys into real, usable artifacts.
 
-Write-up: **[How to Get AI to Build Good Artifacts](https://miulab.ai/artifacts/)**
-
-![Before and after comparison of an espresso machine buying guide](docs/before-after-espresso.jpg)
-*Same one-line prompt ("home espresso machines in the ¥3,000–6,000 range"). Left: default AI output—dark banner, pill links, text-only cards, no product photos. Right: with `artifact-page`—real machine photos, prices, one pro and one con each, store links, and a 3-year total-cost calculator.*
+Full write-up with interactive comparisons: **[How to Get AI to Build Good Artifacts](https://miulab.ai/artifacts/)**
 
 ## Install
 
@@ -25,23 +22,45 @@ cp -R miu-artifacts/skills/artifact-page ~/.agents/skills/
 cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/
 ```
 
-## Rendered anti-AI-slop contrasts
+## Real Before vs. After Comparisons
 
-Instead of telling the model "avoid AI slop," `artifact-page` has it read `references/anti-ai-slop.html` first—showing concrete bad-vs-good patterns side by side (invitations, buying guides, interactive demos, data briefs, plus 5 physical-surface palettes):
+Every comparison below is a real page pair hosted live on `miulab.ai`—click both links to test the layout, sliders, and forms yourself.
 
-![Rendered bad vs good UI contrasts from anti-ai-slop.html](docs/before-after-ui.jpg)
+### 1. Product Buying Guide (Home Espresso Machines)
+- **Before**: dark hero banner, 5 pill nav links, 4 summary boxes, preamble copy, text-only cards with zero product photos.
+- **After**: real machine photos right inside above-the-fold verdict cards, prices, one pro and one con each, diff-only spec table, 3-year cost calculator.
+- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/espresso-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/espresso-after/)
 
-## Pages built with `artifact-page`
+![Before and after: Home Espresso Machine Buying Guide](docs/en/compare-espresso.jpg)
 
-Real maps (Amap GCJ-02 for China, Esri + OSRM + Google Maps for overseas), real inspected photos compressed to WebP, and synchronized SVG charts loaded on demand per domain:
+### 2. Event Invitation (30th Birthday Winter Supper)
+- **Before**: dark pine bg, four nested high-radius white cards, translucent badge over the photo, fake CSS red wax seal, raw `.ics` jargon on the button.
+- **After**: one continuous sheet of warm cotton paper, hairline dividers, unobstructed candlelit photo, crisp 2px button and underline RSVP form.
+- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/invite-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/invite-after/)
 
-![Chengdu travel guide with interactive map and unit-economics financial sandbox](docs/showcase-pages.jpg)
+![Before and after: Winter Supper Invitation](docs/en/compare-invite.jpg)
 
-## Games built with `artifact-game`
+### 3. Interactive Concept Explainer (Transformer Self-Attention)
+- **Before**: fake macOS three-color dots, colorful Q/K/V pill chips, nested lab card pushing the diagram off-screen, same attention weights drawn three times.
+- **After**: clean Distill-style typography, interactive attention arcs immediately above the fold, matrix math collapsed in `<details>`.
+- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/attention-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/attention-after/)
 
-Matter.js 2D rigid bodies, Canvas 2D with object pools, and Three.js 3D WebGL—with hitstop, `trauma²` screen shake, squash-and-stretch springs, pentatonic Web Audio synth, one-thumb controls, and offscreen pre-rendering for locked 60fps in mobile WebViews:
+![Before and after: Transformer Self-Attention Explainer](docs/en/compare-attention.jpg)
 
-![Three mobile portrait games: 2D cat merge, one-thumb survivor, and 3D sunset driving](docs/showcase-games.jpg)
+### 4. Financial Sensitivity Sandbox (Single-SKU P&L Model)
+- **Before**: stacked kickers (`UNIT ECONOMICS`, `CHART 1`), amber summary box repeating the same 4 KPIs shown below it, heatmap pushed off-screen.
+- **After**: single header row with presets, zero KPI duplication, all 10 sliders pinned beside both the live GMV waterfall and sensitivity heatmap.
+- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/pnl-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/pnl-after/)
+
+![Before and after: Single-SKU P&L Sensitivity Model](docs/en/compare-pnl.jpg)
+
+## Playable Mobile Games (`artifact-game`)
+
+Matter.js 2D rigid bodies, Canvas 2D with object pools, and Three.js 3D WebGL—built with hitstop, `trauma²` screen shake, squash-and-stretch springs, pentatonic Web Audio synth, one-thumb controls, and offscreen pre-rendering for locked 60fps in mobile WebViews.
+
+- **Play live**: [Merge Cats ↗](https://miulab.ai/artifacts/demos/en/games/merge-cats/) · [Midnight Ramen Stand ↗](https://miulab.ai/artifacts/demos/en/games/survivor/) · [Golden Hour Coastal Run ↗](https://miulab.ai/artifacts/demos/en/games/coastal-drive/)
+
+![Three playable mobile portrait games](docs/en/showcase-games.jpg)
 
 ## Files
 
@@ -50,7 +69,7 @@ Open any `.html` file in `references/` directly in a browser to preview it.
 | Skill | File | What it covers |
 | --- | --- | --- |
 | `artifact-page` | [`SKILL.md`](skills/artifact-page/SKILL.md) | Core rules, dual-track maps, WebP compression, visual self-inspection |
-| | [`anti-ai-slop.html`](skills/artifact-page/references/anti-ai-slop.html) | Rendered bad-vs-good UI contrasts & 5 surface palettes |
+| | [`anti-ai-slop.html`](skills/artifact-page/references/anti-ai-slop.html) | Bad-vs-good UI contrasts & 5 physical-surface palettes |
 | | [`components-travel.html`](skills/artifact-page/references/components-travel.html) | MapLibre GL (Amap + Esri/OSRM/Google Maps), weather, FX |
 | | [`components-decision.html`](skills/artifact-page/references/components-decision.html) | Photo verdict cards, diff-only comparison matrix, 3-year TCO calc |
 | | [`components-data.html`](skills/artifact-page/references/components-data.html) | Left-controls/right-chart sandbox, scatter/dumbbell/waterfall SVG |
