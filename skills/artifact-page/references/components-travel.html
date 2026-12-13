@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>出行与地理原子组件参考</title>
+<!-- MapLibre GL JS 5.1.0：使用公共 CDN 或自托管副本（单页最多 1 个 WebGL 实例，preserveDrawingBuffer: true） -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js" defer></script>
+<style>
+/* 中性变量骨架:落地时按题材替换 :root 配色与圆角,勿整套照搬灰白样式 */
+:root{--bg:#fff;--soft:#f4f5f7;--ink:#18181b;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--sans:"PingFang SC","Noto Sans SC",system-ui,sans-serif;--num:"SF Mono",ui-monospace,Menlo,monospace;--r:10px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+section{margin:0 0 32px;padding-top:18px;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:0}
+h2{font-size:18px;font-weight:600;margin:0 0 10px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.btn{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 13px/1.2 var(--sans);cursor:pointer}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.muted{font-size:13px;color:var(--mute)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--bg)}
+/* 1. 交互地图 */
+#map{width:100%;height:340px;border-radius:var(--r);border:1px solid var(--line);background:var(--soft);overflow:hidden}
+.pin{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 12px/24px var(--num);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.28);cursor:pointer}
+/* 2. 实时天气 */
+.wx{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.wx-temp{font:600 32px/1 var(--num)}
+.wx-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+/* 3. 汇率与退税 */
+.fx-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fx-row input[type=number]{width:136px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:600 16px var(--num);color:var(--ink)}
+.fx-out{font:600 22px/1.2 var(--num);color:var(--accent)}
+/* 4. 交通直达与清单 */
+.trip-row{display:grid;grid-template-columns:86px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.trip-row:last-child{border-bottom:0}
+.chk{list-style:none;margin:8px 0 0;padding:0}
+.chk li{padding:6px 0;border-bottom:1px solid var(--line)} .chk li:last-child{border-bottom:0}
+.chk label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+@media (max-width:560px){.wx{grid-template-columns:1fr}.trip-row{grid-template-columns:1fr auto}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- 1. 双轨交互地图:整页最多 1 个 WebGL 实例,切线路复用同一实例 -->
+<section>
+  <h2>1. 行程路线地图</h2>
+  <div class="bar">
+    <button class="btn on" data-track="cn">国内路线（高德底图）</button>
+    <button class="btn" data-track="intl">海外路线（Esri 底图）</button>
+    <a id="nav-link" class="muted" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=116.397428,39.90923&name=%E5%A4%A9%E5%AE%89%E9%97%A8&coordinate=gaode&callnative=1">打开高德导航 ↗</a>
+  </div>
+  <div id="map" role="region" aria-label="行程地图"></div>
+</section>
+
+<!-- 2. 实时天气块:界面不写数据源名,自带静态兜底与官方预报外链(中国天气/JMA/Weather.com) -->
+<section>
+  <h2>2. 目的地天气</h2>
+  <div class="card">
+    <div class="wx">
+      <div class="wx-temp" id="wx-now">18°C</div>
+      <div><b id="wx-desc">多云</b><div class="muted" id="wx-meta">风速 12 km/h · 降水概率 10%</div></div>
+      <a href="https://www.weather.com.cn/weather/101010100.shtml" target="_blank" rel="noopener">查看完整预报 ↗</a>
+    </div>
+    <div class="wx-days" id="wx-days">
+      <div>今日 <span class="num">11° / 20°</span></div><div>明日 <span class="num">12° / 22°</span></div><div>后日 <span class="num">10° / 19°</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 实时汇率与退税换算器:支持快捷金额与 10% 免税开关,离线退回参考汇率 -->
+<section>
+  <h2>3. 消费换算</h2>
+  <div class="card">
+    <div class="fx-row">
+      <label class="muted">日元 JPY</label>
+      <input id="fx-in" type="number" min="0" step="100" value="10000">
+      <label class="muted"><input id="fx-tax" type="checkbox"> 免税 10%</label>
+      <span class="fx-out" id="fx-out">≈ ¥485</span>
+    </div>
+    <div class="bar" style="margin:10px 0 6px">
+      <button class="btn" data-amt="1000">1,000</button><button class="btn" data-amt="5000">5,000</button>
+      <button class="btn" data-amt="10000">10,000</button><button class="btn" data-amt="30000">30,000</button>
+    </div>
+    <div class="muted" id="fx-rate">参考汇率：100 JPY ≈ ¥4.85</div>
+  </div>
+</section>
+
+<!-- 4. 交通/预约直达 + 可勾选行前清单(界面不提技术存储词) -->
+<section>
+  <h2>4. 交通与行前清单</h2>
+  <div class="card" style="margin-bottom:12px">
+    <div class="trip-row">
+      <b class="num">08:00–12:28</b><div><b>G7 京沪高铁</b><div class="muted">北京南 → 上海虹桥 · 4小时28分</div></div>
+      <span class="num">¥662</span><a href="https://www.12306.cn/index/" target="_blank" rel="noopener">12306 购票 ↗</a>
+    </div>
+    <div class="trip-row">
+      <b class="num">09:30–13:45</b><div><b>NH962 全日空</b><div class="muted">北京首都 → 东京羽田 · 直飞 3小时15分</div></div>
+      <span class="num">¥2,380</span><a href="https://www.trip.com/flights/" target="_blank" rel="noopener">查实时票价 ↗</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="bar" style="justify-content:space-between;margin:0"><b>行前准备</b><span class="muted num" id="chk-stat">0 / 4</span></div>
+    <ul class="chk" id="chk-list">
+      <li><label><input type="checkbox" value="passport"><span>证件、签证与保险单备份</span></label></li>
+      <li><label><input type="checkbox" value="sim"><span>开通漫游或提前领流量卡</span></label></li>
+      <li><label><input type="checkbox" value="card"><span>交通卡充值与少量现金</span></label></li>
+      <li><label><input type="checkbox" value="ticket"><span>热门展馆与餐厅预约确认</span></label></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<script>
+// === 1. 双轨交互地图:国内高德 GCJ-02 / 海外 Esri World_Street_Map(WGS-84) ===
+// 国内真实驾车/步行折线由高德路径规划 API 取出后写入静态 route；
+// 海外用 Esri World_Street_Map(无密钥、CORS:*、国内与海外直连);勿用 OpenFreeMap(矢量超时)、CARTO(缺Key水印)、OSM(418 拒载)。
+const TILES = {
+  cn: [1, 2, 3, 4].map(n => `https://webrd0${n}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}`),
+  intl: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"]
+};
+const TRACKS = {
+  cn: {
+    center: [116.403, 39.915], zoom: 12, navText: "打开高德导航 ↗",
+    navUrl: "https://uri.amap.com/marker?position=116.397428,39.90923&name=%E5%A4%A9%E5%AE%89%E9%97%A8&coordinate=gaode&callnative=1",
+    stops: [{ name: "天安门", pt: [116.3974, 39.9092] }, { name: "景山公园", pt: [116.3968, 39.9255] }, { name: "南锣鼓巷", pt: [116.4031, 39.9371] }],
+    route: [[116.3974, 39.9092], [116.3971, 39.9182], [116.3968, 39.9255], [116.4031, 39.9371]]
+  },
+  intl: {
+    center: [139.752, 35.689], zoom: 11.2, navText: "Google 地图全天路线 ↗",
+    navUrl: "https://www.google.com/maps/dir/?api=1&origin=35.6812,139.7671&destination=35.7148,139.7967&waypoints=35.6762,139.6503|35.6595,139.7004&travelmode=transit",
+    stops: [{ name: "东京站", pt: [139.7671, 35.6812] }, { name: "涩谷", pt: [139.7004, 35.6595] }, { name: "浅草寺", pt: [139.7967, 35.7148] }],
+    route: null // 推荐在生成网页时预拉 OSRM 折线直接写入 route(开页零等待、截图即现);未预拉时浏览器端兜底拉取
+  }
+};
+const rasterStyle = tiles => ({ version: 8, sources: { base: { type: "raster", tiles, tileSize: 256 } }, layers: [{ id: "base", type: "raster", source: "base" }] });
+async function fetchOsrm(stops) {
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${stops.map(s => s.pt.join(",")).join(";")}?overview=full&geometries=geojson`);
+    const d = await r.json();
+    if (d.routes && d.routes[0]) return d.routes[0].geometry.coordinates;
+  } catch {}
+  return stops.map(s => s.pt);
+}
+let map = null, markers = [];
+function renderTrack(key) {
+  const t = TRACKS[key], nav = document.getElementById("nav-link");
+  nav.textContent = t.navText; nav.href = t.navUrl;
+  if (!window.maplibregl) return;
+  const draw = async () => {
+    const coords = t.route || await fetchOsrm(t.stops);
+    if (!map.getSource("route")) {
+      map.addSource("route", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: coords } } });
+      map.addLayer({ id: "route-line", type: "line", source: "route", paint: { "line-color": "#2563eb", "line-width": 4, "line-opacity": 0.85 } });
+    }
+    markers.forEach(m => m.remove());
+    markers = t.stops.map((s, i) => {
+      const el = document.createElement("div"); el.className = "pin"; el.textContent = String(i + 1); el.title = s.name;
+      return new maplibregl.Marker({ element: el }).setLngLat(s.pt).addTo(map);
+    });
+  };
+  if (!map) {
+    // preserveDrawingBuffer:true 保证页面截图可捕获 WebGL 地图内容
+    map = new maplibregl.Map({ container: "map", style: rasterStyle(TILES[key]), center: t.center, zoom: t.zoom, preserveDrawingBuffer: true });
+    map.on("load", draw);
+  } else {
+    map.setStyle(rasterStyle(TILES[key]));
+    map.once("style.load", () => { map.jumpTo({ center: t.center, zoom: t.zoom }); draw(); });
+  }
+}
+document.querySelectorAll("[data-track]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-track]").forEach(b => b.classList.toggle("on", b === btn));
+  renderTrack(btn.dataset.track);
+}));
+window.addEventListener("DOMContentLoaded", () => renderTrack("cn"));
+
+// === 2. 实时天气(Open-Meteo 无密钥 + 静态兜底) ===
+const WMO = { 0: "晴", 1: "大部晴朗", 2: "多云", 3: "阴", 45: "有雾", 51: "毛毛雨", 61: "小雨", 63: "中雨", 80: "阵雨", 95: "雷阵雨" };
+fetch("https://api.open-meteo.com/v1/forecast?latitude=39.9042&longitude=116.4074&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=auto")
+  .then(r => r.json()).then(d => {
+    if (!d.current) return;
+    document.getElementById("wx-now").textContent = `${Math.round(d.current.temperature_2m)}°C`;
+    document.getElementById("wx-desc").textContent = WMO[d.current.weather_code] || "多云";
+    document.getElementById("wx-meta").textContent = `风速 ${Math.round(d.current.wind_speed_10m)} km/h · 降水概率 ${d.daily.precipitation_probability_max[0]}%`;
+    document.getElementById("wx-days").innerHTML = ["今日", "明日", "后日"].map((n, i) =>
+      `<div>${n} <span class="num">${Math.round(d.daily.temperature_2m_min[i])}° / ${Math.round(d.daily.temperature_2m_max[i])}°</span></div>`
+    ).join("");
+  }).catch(() => {});
+
+// === 3. 汇率与退税换算(Frankfurter 主源 + open.er-api 备源 + 离线兜底) ===
+let rate = 0.0485;
+const fxIn = document.getElementById("fx-in"), fxTax = document.getElementById("fx-tax"), fxOut = document.getElementById("fx-out");
+const calcFx = () => { fxOut.textContent = `≈ ¥${Math.round(Math.max(0, Number(fxIn.value) || 0) / (fxTax.checked ? 1.1 : 1) * rate).toLocaleString("zh-CN")}`; };
+fxIn.addEventListener("input", calcFx); fxTax.addEventListener("change", calcFx);
+document.querySelectorAll("[data-amt]").forEach(b => b.addEventListener("click", () => { fxIn.value = b.dataset.amt; calcFx(); }));
+const applyRate = (r, label) => { if (!r) return; rate = r; document.getElementById("fx-rate").textContent = `${label}：100 JPY ≈ ¥${(rate * 100).toFixed(2)}`; calcFx(); };
+fetch("https://api.frankfurter.app/latest?from=JPY&to=CNY").then(r => r.ok ? r.json() : Promise.reject())
+  .then(d => applyRate(d.rates?.CNY, "实时汇率"))
+  .catch(() => fetch("https://open.er-api.com/v6/latest/JPY").then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => applyRate(d.rates?.CNY, "实时汇率")).catch(() => {}));
+
+// === 4. 可勾选行前清单(持久化进度,隐私模式降级) ===
+const STORE_KEY = "trip_checklist_v1", boxes = [...document.querySelectorAll("#chk-list input")];
+const syncChk = () => {
+  const done = boxes.filter(b => b.checked).map(b => b.value);
+  document.getElementById("chk-stat").textContent = `${done.length} / ${boxes.length}`;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch {}
+};
+try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); boxes.forEach(b => { b.checked = saved.includes(b.value); }); } catch {}
+boxes.forEach(b => b.addEventListener("change", syncChk)); syncChk();
+</script>
+</body>
+</html>

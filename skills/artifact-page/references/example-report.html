@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>完整正例:分析报告与方案对比参考</title>
+<style>
+/* 语气:克制清晰、像专业研究简报,但不僵硬黑白
+   像什么:精品商业周刊的专题分析版面
+   主图:结论大标题 + 4 个核心数字卡 + 横向对比条形图
+   颜色和字:冷纸白 #f7f8fa、墨青 #12212f、强调青蓝 #1e5b88、正绿 #1a7a4c、警示赭 #b5452e
+   版面:宽屏 1020px(四格指标、两栏对比与图表);手机与长图自动单栏 */
+:root{
+  --bg:#f7f8fa; --surface:#fff; --soft:#eef2f6;
+  --ink:#12212f; --ink-2:#435364; --mute:#738292; --line:#dde3ea;
+  --accent:#1e5b88; --ok:#1a7a4c; --warn:#b56b14; --no:#b5452e;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --num:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--sans);overflow-x:clip}
+.wrap{max-width:1020px;margin:0 auto;padding:36px 20px 48px}
+.kicker{font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.08em;margin:0 0 8px}
+h1{font:600 clamp(26px,3.8vw,38px)/1.25 var(--sans);margin:0 0 8px;text-wrap:balance}
+.meta{font-size:14px;color:var(--mute);margin:0 0 18px}
+.tldr{background:var(--surface);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 22px;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:32px}
+.facts>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.facts b{display:block;font:600 26px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.facts span{font-size:13px;color:var(--mute)}
+.facts .up{color:var(--ok)} .facts .dn{color:var(--no)}
+
+h2{font:600 22px/1.35 var(--sans);margin:36px 0 10px}
+.sub{font-size:15px;color:var(--ink-2);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;break-inside:avoid}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14px}
+.track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.track i.dim{background:#b7c5d4}
+.n{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 12px;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;background:var(--soft);color:var(--ink-2)}
+.tag.ok{background:#e5f4ec;color:var(--ok)} .tag.no{background:#fbeae7;color:var(--no)}
+.note{font-size:13px;color:var(--mute);margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+
+@media (max-width:780px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="kicker">竞品与损益测算 · 示例报告</p>
+  <h1>退款率超过 10% 时,低客单价 SKU 净利转负</h1>
+  <p class="meta">2026-12-11 · 数据为示例,仅展示报告版式结构</p>
+  <p class="tldr"><b>核心结论:</b> ¥39 档位在 10% 退款与 28% 投流占比下每单净亏 ¥1.8;提价至 ¥59 组合装或把首单退款压到 6% 以下才能稳定盈利。</p>
+  <div class="facts">
+    <div><b>¥39.0</b><span>主力单品售价</span></div>
+    <div><b class="dn">−¥1.8</b><span>10% 退款下单均净利</span></div>
+    <div><b class="up">+¥6.4</b><span>¥59 双瓶装单均净利</span></div>
+    <div><b>6.2%</b><span>盈亏平衡退款上限</span></div>
+  </div>
+
+  <h2>不同客单价下的单均净利对比(元/单,从 0 基准看清正负)</h2>
+  <div class="card">
+    <div class="bars">
+      <div class="bar"><span>¥59 双瓶装</span><div class="track"><i style="width:82%"></i></div><span class="n">+¥6.4</span></div>
+      <div class="bar"><span>¥49 升级装</span><div class="track"><i style="width:44%" class="dim"></i></div><span class="n">+¥2.9</span></div>
+      <div class="bar"><span>¥39 单瓶装</span><div class="track"><i style="width:12%;background:var(--no)"></i></div><span class="n" style="color:var(--no)">−¥1.8</span></div>
+    </div>
+  </div>
+
+  <h2>三套调整方案对比</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>方案</th><th class="n">客单价</th><th class="n">预估净利率</th><th>主要风险</th><th>判断</th></tr>
+      <tr><td>主推双瓶组合装</td><td class="n">¥59</td><td class="n">+10.8%</td><td>转化率可能降 10–15%</td><td><span class="tag ok">优先试</span></td></tr>
+      <tr><td>维持 ¥39 降投流</td><td class="n">¥39</td><td class="n">+2.1%</td><td>起量慢,受大盘竞价波动</td><td><span class="tag">备选</span></td></tr>
+      <tr><td>低价冲量不控退</td><td class="n">¥29.9</td><td class="n">−11.4%</td><td>卖越多亏越多</td><td><span class="tag no">不建议</span></td></tr>
+    </table>
+  </div>
+
+  <p class="note">注:本页为 page 技能完整报告正例,数字为演示示例;实际交付时每个展示的总计、涨跌和占比均须由真实源数据算出并标明来源。</p>
+</main>
+<footer style="max-width:680px;margin:40px auto 0;padding:18px 20px 32px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;color:var(--mute)">
+  <span>数据截至正文标注日期，公开披露与估算口径已在图表下方分开说明</span>
+</footer>
+</body>
+</html>

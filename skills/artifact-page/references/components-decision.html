@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>选购与决策原子组件参考</title>
+<style>
+/* 中性变量骨架:落地时按题材替换 :root 配色与圆角,勿整套照搬灰白样式 */
+:root{--bg:#fff;--soft:#f4f5f7;--ink:#18181b;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--ok:#15803d;--no:#b91c1c;--sans:"PingFang SC","Noto Sans SC",system-ui,sans-serif;--num:"SF Mono",ui-monospace,Menlo,monospace;--r:10px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+section{margin:0 0 34px;padding-top:18px;border-top:1px solid var(--line)}
+section:first-child{border-top:0;padding-top:0}
+h2{font-size:18px;font-weight:600;margin:0 0 10px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.pill{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 13px/1.2 var(--sans);cursor:pointer}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.muted{font-size:13px;color:var(--mute)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);overflow:hidden}
+/* 1. 首屏带图决策卡 */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pick-media{position:relative;aspect-ratio:4/3;background:var(--soft);overflow:hidden}
+.pick-media img,.place-card img{display:block;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;padding:3px 9px;border-radius:6px;background:rgba(24,24,27,.84);color:#fff;font-size:12px;font-weight:500}
+.pick-body{padding:12px 14px}
+.price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:4px 0 8px}
+.price{font:600 20px/1.2 var(--num)}
+.extra{font-size:12px;color:var(--no);background:color-mix(in srgb,var(--no) 9%,transparent);padding:2px 6px;border-radius:4px}
+.pro,.con{margin:4px 0;font-size:14px} .pro b{color:var(--ok);margin-right:4px} .con b{color:var(--no);margin-right:4px}
+.pick-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.links{display:flex;gap:10px}
+/* 2. 横向对比矩阵 */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;white-space:nowrap} tr:last-child td{border-bottom:0}
+table.diff-only tr.row-same{display:none}
+td.win{color:var(--ok);font-weight:600;background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.dim{opacity:.35}
+/* 3A. 持有成本与回本 */
+.tco-box{padding:14px 16px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 12px}
+.sliders label{display:block;font-size:13px;color:var(--mute)}
+.sliders input[type=range]{width:100%;margin-top:4px;accent-color:var(--accent)}
+.stack-row{margin:9px 0}
+.stack-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.stack{display:flex;height:14px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.seg-hw{background:var(--ink)} .seg-op{background:var(--accent)} .seg-bm{background:var(--mute)}
+/* 3B. 图文筛选目录与地图双向联动 */
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.place-card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.place-card.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.place-thumb{aspect-ratio:16/10;background:var(--soft)} .place-info{padding:9px 11px}
+</style>
+</head>
+<body>
+<main>
+
+<!-- 1. 首屏带图决策卡:结论长在产品图上,不写重复摘要;产品图转 WebP 并懒加载 -->
+<section>
+  <h2>1. 怎么选（直接给结论）</h2>
+  <div class="picks">
+    <article class="card">
+      <div class="pick-media"><img src="model-a.webp" alt="机型 A 实拍" loading="lazy" decoding="async"><span class="badge">每天 2 杯以上首选</span></div>
+      <div class="pick-body">
+        <b>机型 A · 家用半自动</b>
+        <div class="price-row"><span class="price">¥2,499</span><span class="extra">+¥320 必配磨豆配件</span></div>
+        <p class="pro"><b>+</b>萃取稳定，单杯原料成本约 ¥4.5</p>
+        <p class="con"><b>−</b>每次做完需手洗粉碗，约 2 分钟</p>
+        <div class="pick-foot">
+          <div class="links"><a href="https://example.com/a" target="_blank" rel="noopener">官网</a><a href="https://example.com/a-price" target="_blank" rel="noopener">比价</a><a href="https://example.com/a-review" target="_blank" rel="noopener">评测</a></div>
+          <a class="pill" href="#matrix">看参数对比</a>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="pick-media"><img src="model-b.webp" alt="机型 B 实拍" loading="lazy" decoding="async"><span class="badge">怕麻烦 / 租房省空间</span></div>
+      <div class="pick-body">
+        <b>机型 B · 便携胶囊机</b>
+        <div class="price-row"><span class="price">¥899</span><span class="extra">+¥3.8/颗 胶囊耗材</span></div>
+        <p class="pro"><b>+</b>30 秒出杯，机身宽仅 11 cm，免清洗</p>
+        <p class="con"><b>−</b>长期耗材偏贵，重度饮用总成本更高</p>
+        <div class="pick-foot">
+          <div class="links"><a href="https://example.com/b" target="_blank" rel="noopener">官网</a><a href="https://example.com/b-price" target="_blank" rel="noopener">比价</a><a href="https://example.com/b-review" target="_blank" rel="noopener">评测</a></div>
+          <a class="pill" href="#matrix">看参数对比</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 2. 「只看差异项」横向对比矩阵:硬需求多选筛列 + 差异开关隐藏相同行 -->
+<section id="matrix">
+  <h2>2. 关键参数对比</h2>
+  <div class="bar">
+    <button class="pill" data-req="compact">占地 ≤ 15cm</button>
+    <button class="pill" data-req="lowcost">单杯 ≤ ¥5</button>
+    <button class="pill" data-req="easy">免清洗</button>
+    <label class="muted" style="margin-left:auto;cursor:pointer"><input id="diff-only" type="checkbox"> 只看差异项</label>
+  </div>
+  <div class="scroll">
+    <table id="cmp-tbl">
+      <thead>
+        <tr><th>对比项</th><th data-col="a" data-tags="lowcost">机型 A（半自动）</th><th data-col="b" data-tags="compact easy">机型 B（胶囊机）</th><th data-col="c" data-tags="lowcost easy">机型 C（全自动）</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-same"><td>保修政策</td><td data-col="a">整机 2 年</td><td data-col="b">整机 2 年</td><td data-col="c">整机 2 年</td></tr>
+        <tr><td>到手价</td><td data-col="a" class="num">¥2,499</td><td data-col="b" class="num win">¥899</td><td data-col="c" class="num">¥4,299</td></tr>
+        <tr><td>单杯原料</td><td data-col="a" class="num win">¥4.5</td><td data-col="b" class="num">¥6.8</td><td data-col="c" class="num win">¥4.5</td></tr>
+        <tr><td>机身宽度</td><td data-col="a" class="num">26 cm</td><td data-col="b" class="num win">11 cm</td><td data-col="c" class="num">24 cm</td></tr>
+        <tr><td>日常打理</td><td data-col="a">手洗粉碗</td><td data-col="b" class="win">扔掉胶囊</td><td data-col="c">自动冲洗</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3A. 持有成本(TCO)与回本计算器 + 3B. 图文筛选目录与地图双向联动 -->
+<section>
+  <h2>3. 持有成本与回本测算</h2>
+  <div class="card tco-box">
+    <div class="bar">
+      <button class="pill on" data-mode="single">单品测算（机型 A）</button>
+      <button class="pill" data-mode="pk">双机对比（A vs B）</button>
+      <span class="muted" id="tco-summary" style="margin-left:auto"></span>
+    </div>
+    <div class="sliders">
+      <label>每天喝几杯：<b class="num" id="v-cups">2</b> 杯<input id="s-cups" type="range" min="1" max="5" step="1" value="2"></label>
+      <label>打算用几年：<b class="num" id="v-yrs">3</b> 年<input id="s-yrs" type="range" min="1" max="5" step="1" value="3"></label>
+      <label>外买单杯价：<b class="num" id="v-out">22</b> 元<input id="s-out" type="range" min="10" max="40" step="2" value="22"></label>
+    </div>
+    <div id="tco-bars"></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. 图文筛选目录与地图联动</h2>
+  <div class="bar">
+    <button class="pill on" data-cat="all">全部</button>
+    <button class="pill" data-cat="quiet">安静可办公</button>
+    <button class="pill" data-cat="open">免费开放</button>
+    <select id="dir-sort" class="pill" style="margin-left:auto"><option value="score">评分从高到低</option><option value="dist">距离从近到远</option></select>
+  </div>
+  <div class="dir-grid" id="dir-list"></div>
+</section>
+
+</main>
+<script>
+// === 2. 横向对比矩阵:硬需求多选筛列 + 只看差异项 ===
+const reqs = new Set(), tbl = document.getElementById("cmp-tbl");
+function updateMatrix() {
+  tbl.querySelectorAll("thead th[data-col]").forEach(th => {
+    const tags = new Set((th.dataset.tags || "").split(/\s+/).filter(Boolean));
+    const ok = [...reqs].every(r => tags.has(r));
+    tbl.querySelectorAll(`[data-col="${th.dataset.col}"]`).forEach(el => el.classList.toggle("dim", !ok));
+  });
+}
+document.querySelectorAll("[data-req]").forEach(btn => btn.addEventListener("click", () => {
+  const k = btn.dataset.req; reqs.has(k) ? reqs.delete(k) : reqs.add(k);
+  btn.classList.toggle("on", reqs.has(k)); updateMatrix();
+}));
+document.getElementById("diff-only").addEventListener("change", e => tbl.classList.toggle("diff-only", e.target.checked));
+
+// === 3A. 持有成本(TCO)与回本计算器 ===
+const MODELS = { a: { name: "机型 A", hw: 2819, cup: 4.5 }, b: { name: "机型 B", hw: 899, cup: 6.8 } };
+let mode = "single";
+const [sCups, sYrs, sOut] = ["s-cups", "s-yrs", "s-out"].map(id => document.getElementById(id));
+function renderTco() {
+  const cups = +sCups.value, yrs = +sYrs.value, outPrice = +sOut.value;
+  document.getElementById("v-cups").textContent = cups;
+  document.getElementById("v-yrs").textContent = yrs;
+  document.getElementById("v-out").textContent = outPrice;
+  const n = cups * 365 * yrs, outTotal = n * outPrice;
+  const rows = (mode === "pk" ? [MODELS.a, MODELS.b] : [MODELS.a]).map(m => {
+    const op = Math.round(n * m.cup), total = m.hw + op, saveMo = (outPrice - m.cup) * cups * 30;
+    return { ...m, op, total, payback: saveMo > 0 ? Math.ceil(m.hw / saveMo) : null };
+  });
+  const maxVal = Math.max(outTotal, ...rows.map(i => i.total), 1), lead = rows[0];
+  document.getElementById("tco-summary").textContent = lead.payback
+    ? `${lead.name}约 ${lead.payback} 个月回本，${yrs} 年比外买省 ¥${Math.max(0, outTotal - lead.total).toLocaleString("zh-CN")}`
+    : "外买单价更低，不建议购机";
+  document.getElementById("tco-bars").innerHTML = [
+    ...rows.map(i => `<div class="stack-row"><div class="stack-head"><span>${i.name}（购机 ¥${i.hw.toLocaleString("zh-CN")} + 耗材 ¥${i.op.toLocaleString("zh-CN")}）</span><b class="num">¥${i.total.toLocaleString("zh-CN")}</b></div><div class="stack"><div class="seg-hw" style="width:${(i.hw/maxVal*100).toFixed(1)}%"></div><div class="seg-op" style="width:${(i.op/maxVal*100).toFixed(1)}%"></div></div></div>`),
+    `<div class="stack-row"><div class="stack-head"><span>对照：全程外买</span><b class="num">¥${outTotal.toLocaleString("zh-CN")}</b></div><div class="stack"><div class="seg-bm" style="width:${(outTotal/maxVal*100).toFixed(1)}%"></div></div></div>`
+  ].join("");
+}
+document.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => {
+  mode = btn.dataset.mode;
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b === btn));
+  renderTco();
+}));
+[sCups, sYrs, sOut].forEach(el => el.addEventListener("input", renderTco));
+renderTco();
+
+// === 3B. 图文筛选目录与地图双向联动(复用整页唯一地图实例,勿新建第二个 WebGL) ===
+const PLACES = [
+  { id: "p1", name: "北门书房", img: "place-1.webp", cat: ["quiet", "open"], score: 4.8, dist: 0.6, pt: [116.397, 39.925], note: "插座充足，周二闭馆" },
+  { id: "p2", name: "河畔自习室", img: "place-2.webp", cat: ["quiet"], score: 4.6, dist: 1.2, pt: [116.412, 39.918], note: "按小时计费，隔音好" },
+  { id: "p3", name: "市民公园茶座", img: "place-3.webp", cat: ["open"], score: 4.4, dist: 0.4, pt: [116.388, 39.911], note: "户外座位多，晴天舒适" }
+];
+let curCat = "all", activeId = null;
+function focusPlace(id, fromMap) {
+  activeId = id;
+  document.querySelectorAll(".place-card").forEach(el => {
+    const hit = el.dataset.id === id; el.classList.toggle("active", hit);
+    if (hit && fromMap) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  const p = PLACES.find(x => x.id === id);
+  if (p && !fromMap && window.map) window.map.flyTo({ center: p.pt, zoom: 14 });
+}
+function renderDir() {
+  const sort = document.getElementById("dir-sort").value;
+  const rows = PLACES.filter(p => curCat === "all" || p.cat.includes(curCat)).sort((a, b) => sort === "dist" ? a.dist - b.dist : b.score - a.score);
+  const box = document.getElementById("dir-list");
+  box.innerHTML = rows.map(p => `<article class="place-card${p.id === activeId ? " active" : ""}" data-id="${p.id}"><div class="place-thumb"><img src="${p.img}" alt="${p.name}" loading="lazy" decoding="async"></div><div class="place-info"><b>${p.name}</b><div class="muted num">评分 ${p.score} · ${p.dist} km</div><div class="muted">${p.note}</div></div></article>`).join("");
+  box.querySelectorAll(".place-card").forEach(el => el.addEventListener("click", () => focusPlace(el.dataset.id, false)));
+  // 地图侧按当前可见列表同步标点显隐,并在点击标点时回调 focusPlace(id, true)
+  if (window.syncMapMarkers) window.syncMapMarkers(rows.map(r => r.id), id => focusPlace(id, true));
+}
+document.querySelectorAll("[data-cat]").forEach(btn => btn.addEventListener("click", () => {
+  curCat = btn.dataset.cat; document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("on", b === btn)); renderDir();
+}));
+document.getElementById("dir-sort").addEventListener("change", renderDir);
+renderDir();
+</script>
+</body>
+</html>

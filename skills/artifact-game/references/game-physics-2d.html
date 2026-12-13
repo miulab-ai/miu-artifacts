@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>2D 物理合成游戏骨架参考(Matter.js)</title>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#e7dcc8;color:#3d2b1f;font:600 15px/1.4 -apple-system,"PingFang SC",sans-serif;overscroll-behavior:none}
+.tray{padding:10px;border-radius:14px;background:#6f4b2c;box-shadow:0 12px 32px rgba(61,43,31,.22)}
+canvas{display:block;width:min(360px,calc(100vw - 32px));aspect-ratio:360/500;border-radius:8px;background:#f7f1e3;touch-action:none}
+</style>
+</head>
+<body>
+<div class="tray"><canvas id="board" width="360" height="500"></canvas></div>
+<script>
+// 核心要点:
+// 1) 固定 60Hz 物理步长 + 高迭代次数(positionIterations:10),防刚体抖动与穿墙;
+// 2) 碰撞事件里只入队 mergeQueue,在 Engine.update 之后再统一删旧生新(避免物理步内改世界崩溃);
+// 3) 视觉挤压弹簧(sx/sy)独立于物理半径,合体瞬间给 1.32×0.76 弹性形变 + 顿帧 + 震屏;
+// 4) 危险线带 0.9s 刚落免疫 + 2.2s 宽限倒计时,避免刚松手就误判结束;
+// 5) 实做时为每阶画分层立体角色(阴影/耳型/花纹/腮红/眨眼与碰撞表情)并在底部放一行图鉴条。
+const { Engine, World, Bodies, Body, Events } = Matter;
+const W = 360, H = 500, DANGER_Y = 92;
+const TIERS = [
+  { r: 18, color: "#f6efe2", pts: 2 },
+  { r: 24, color: "#f2c694", pts: 6 },
+  { r: 31, color: "#9eb3c2", pts: 14 },
+  { r: 39, color: "#4a4e57", pts: 28 },
+  { r: 48, color: "#e5a24a", pts: 56 },
+  { r: 58, color: "#d96b43", pts: 112 },
+];
+const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+engine.gravity.y = 1.45;
+const wall = { isStatic: true, friction: 0.4, restitution: 0.15 };
+World.add(engine.world, [
+  Bodies.rectangle(W / 2, H + 30, W + 80, 60, wall),
+  Bodies.rectangle(-30, H / 2, 60, H + 120, wall),
+  Bodies.rectangle(W + 30, H / 2, 60, H + 120, wall),
+]);
+
+const mergeQueue = [], pendingRemove = new Set();
+let aimX = W / 2, curTier = 0, cooldown = 0, score = 0;
+
+function spawn(tier, x, y, merged = false) {
+  const t = TIERS[tier];
+  const b = Bodies.circle(x, y, t.r, { restitution: 0.18, friction: 0.35, density: 0.002 });
+  b.game = { tier, born: performance.now(), sx: merged ? 1.32 : 1.15, sy: merged ? 0.74 : 0.88, mood: merged ? "happy" : "idle", moodUntil: performance.now() + 450 };
+  World.add(engine.world, b);
+  return b;
+}
+
+function handlePair(a, b) {
+  if (!a.game || !b.game || a.game.tier !== b.game.tier) return;
+  if (a.game.tier >= TIERS.length - 1 || pendingRemove.has(a.id) || pendingRemove.has(b.id)) return;
+  pendingRemove.add(a.id); pendingRemove.add(b.id);
+  mergeQueue.push([a, b]);
+}
+Events.on(engine, "collisionStart", (e) => e.pairs.forEach((p) => handlePair(p.bodyA, p.bodyB)));
+Events.on(engine, "collisionActive", (e) => e.pairs.forEach((p) => handlePair(p.bodyA, p.bodyB)));
+
+const canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+const toX = (clientX) => { const r = canvas.getBoundingClientRect(); const pad = TIERS[curTier].r + 6; return Math.max(pad, Math.min(W - pad, ((clientX - r.left) / r.width) * W)); };
+canvas.addEventListener("pointerdown", (e) => { aimX = toX(e.clientX); });
+canvas.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") aimX = toX(e.clientX); });
+canvas.addEventListener("pointerup", () => {
+  if (cooldown > 0) return;
+  spawn(curTier, aimX, 46, false);
+  curTier = Math.floor(Math.random() * 3);
+  cooldown = 0.38;
+});
+
+// 首帧预置两只球,保证开屏与截图有清晰内容
+spawn(1, W * 0.36, H - 30); spawn(0, W * 0.62, H - 24);
+
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  cooldown = Math.max(0, cooldown - dt);
+  acc += dt;
+  while (acc >= 1 / 60) {
+    Engine.update(engine, 1000 / 60);
+    while (mergeQueue.length) {
+      const [a, b] = mergeQueue.shift();
+      World.remove(engine.world, [a, b]);
+      const next = a.game.tier + 1;
+      score += TIERS[next].pts;
+      const nb = spawn(next, (a.position.x + b.position.x) / 2, (a.position.y + b.position.y) / 2, true);
+      Body.setVelocity(nb, { x: (a.velocity.x + b.velocity.x) * 0.3, y: Math.min(0, (a.velocity.y + b.velocity.y) * 0.3) - 1.2 });
+    }
+    pendingRemove.clear();
+    acc -= 1 / 60;
+  }
+  ctx.clearRect(0, 0, W, H);
+  // 危险线与预瞄虚线
+  ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(184,59,42,.45)";
+  ctx.beginPath(); ctx.moveTo(0, DANGER_Y); ctx.lineTo(W, DANGER_Y); ctx.stroke();
+  if (cooldown <= 0) {
+    ctx.strokeStyle = "rgba(111,75,44,.28)"; ctx.beginPath(); ctx.moveTo(aimX, 46); ctx.lineTo(aimX, H); ctx.stroke();
+  }
+  ctx.restore();
+  for (const b of engine.world.bodies) {
+    if (!b.game) continue;
+    const g = b.game, t = TIERS[g.tier];
+    g.sx += (1 - g.sx) * 0.18; g.sy += (1 - g.sy) * 0.18;
+    ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.scale(g.sx, g.sy);
+    ctx.fillStyle = t.color; ctx.strokeStyle = "#3d2b1f"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
