@@ -2,80 +2,65 @@
 
 English | [简体中文](README.zh-CN.md)
 
-**Agent skills, anti-AI-slop visual contrasts, atomic HTML components, and 60fps HTML5 game-feel references — distilled from building real-world artifacts with AI agents at [Miu Lab](https://miulab.ai).**
+Two agent skills (`artifact-page` and `artifact-game`) plus 14 zero-build HTML references that stop AI agents from outputting generic white-card webpages and laggy mini-games.
 
-[![License](https://img.shields.io/github/license/miulab-ai/miu-artifacts)](LICENSE)
-![Zero Build](https://img.shields.io/badge/build-zero%20dependencies-111111)
+Write-up: **[How to Get AI to Build Good Artifacts](https://miulab.ai/artifacts/)**
 
-Read the companion essay: **[How to Get AI to Build Great Artifacts](https://miulab.ai/artifacts/)**
-
-## Why this exists
-
-Asking an LLM to *"make a nice webpage, no AI slop"* still produces the same default output: nested high-radius white cards, purple-gradient buttons, badge pills over photos, empty slogan headlines, missing photos, broken narrow-screen layouts, and floaty hand-rolled game physics.
-
-What actually works is giving the agent three concrete things instead of aesthetic adjectives:
-
-1. **Rendered good-vs-bad contrasts & physical-medium visual worlds** (`anti-ai-slop.html`) so it knows what to avoid and which tactile aesthetic fits the subject.
-2. **Domain-specific atomic references loaded on demand** (real maps, TCO calculators, multi-dimensional SVG charts, calendar/vCard exports, Matter.js/Three.js game-feel kernels) so it never improvises stripped-down stubs or leaks implementation jargon (`WGS-84`, `OSRM`, `localStorage`) into user-facing copy.
-3. **Mandatory visual self-inspection** at mobile and desktop widths before delivery.
-
-## What's inside
-
-Two standalone, vendor-neutral [Agent Skills](https://agentskills.io) with 14 zero-build HTML reference files (open any `.html` directly in a browser to preview):
-
-```text
-skills/
-├── artifact-page/
-│   ├── SKILL.md                          # Core principles, dual-track maps, image speed, self-inspection
-│   └── references/
-│       ├── anti-ai-slop.html             # Rendered good-vs-bad UI contrasts & 5 physical-medium palettes
-│       ├── components-travel.html        # MapLibre GL (Amap GCJ-02 + Esri/OSRM/Google Maps), weather, FX
-│       ├── components-decision.html      # Photo verdict cards, diff-only comparison matrix, 3-yr TCO calc
-│       ├── components-data.html          # Left-controls/right-chart sandbox, scatter/dumbbell/waterfall SVG
-│       ├── components-utility.html       # RFC-5545 .ics calendar, .vcf contact card, interactive explainers
-│       ├── charts.html                   # Pure HTML/CSS bar charts & data annotations
-│       ├── layouts.html                  # Multi-section responsive reading layouts
-│       ├── template.html                 # Minimal baseline reading page
-│       ├── 3d.html                       # Three.js interactive 3D showcase baseline
-│       ├── example-trip.html             # Complete multi-day travel guide reference
-│       └── example-report.html           # Complete editorial data report reference
-└── artifact-game/
-    ├── SKILL.md                          # Engine selection, Juice, iOS WKWebView 60fps redlines, one-thumb UX
-    └── references/
-        ├── game-juice.html               # Fixed timestep, hitstop, trauma² shake, springs, pools, Web Audio
-        ├── game-physics-2d.html          # Matter.js rigid-body physics, safe merge queue, aim guide
-        └── game-3d-webgl.html            # Three.js 3D runner/driver, sky shader, FogExp2, pooled world
-```
+![Before and after comparison of an espresso machine buying guide](docs/before-after-espresso.jpg)
+*Same one-line prompt ("home espresso machines in the ¥3,000–6,000 range"). Left: default AI output—dark banner, pill links, text-only cards, no product photos. Right: with `artifact-page`—real machine photos, prices, one pro and one con each, store links, and a 3-year total-cost calculator.*
 
 ## Install
 
-Works with any coding or personal agent that supports `SKILL.md` (Claude Code, Codex, Antigravity, Cursor, OpenClaw, etc.).
-
-### Via `skills` CLI
+Works with Claude Code, Codex, Antigravity, Cursor, OpenClaw, and any agent that reads `SKILL.md`.
 
 ```bash
 npx skills add miulab-ai/miu-artifacts
 ```
 
-### Manual install
+Or copy manually:
 
 ```bash
 git clone https://github.com/miulab-ai/miu-artifacts.git
-
-# Claude Code / Codex / Antigravity (pick your agent's global skills folder)
 cp -R miu-artifacts/skills/artifact-page ~/.agents/skills/
 cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/
 ```
 
-Or copy `skills/artifact-page` and `skills/artifact-game` into `.claude/skills/` or `.agents/skills/` inside any project workspace.
+## Rendered anti-AI-slop contrasts
 
-## How an agent uses it
+Instead of telling the model "avoid AI slop," `artifact-page` has it read `references/anti-ai-slop.html` first—showing concrete bad-vs-good patterns side by side (invitations, buying guides, interactive demos, data briefs, plus 5 physical-surface palettes):
 
-The skills follow progressive disclosure:
+![Rendered bad vs good UI contrasts from anti-ai-slop.html](docs/before-after-ui.jpg)
 
-1. Keep only the short `SKILL.md` index loaded in the agent's skill catalog.
-2. When building a page or game, the agent reads `references/anti-ai-slop.html` (or `references/game-juice.html`) plus only the reference file matching the current domain.
-3. After generating the HTML, the agent checks inline JS syntax, renders mobile (`~390px`) and desktop (`~1100px`) screenshots in a headless browser, inspects them visually, and fixes defects before handing off.
+## Pages built with `artifact-page`
+
+Real maps (Amap GCJ-02 for China, Esri + OSRM + Google Maps for overseas), real inspected photos compressed to WebP, and synchronized SVG charts loaded on demand per domain:
+
+![Chengdu travel guide with interactive map and unit-economics financial sandbox](docs/showcase-pages.jpg)
+
+## Games built with `artifact-game`
+
+Matter.js 2D rigid bodies, Canvas 2D with object pools, and Three.js 3D WebGL—with hitstop, `trauma²` screen shake, squash-and-stretch springs, pentatonic Web Audio synth, one-thumb controls, and offscreen pre-rendering for locked 60fps in mobile WebViews:
+
+![Three mobile portrait games: 2D cat merge, one-thumb survivor, and 3D sunset driving](docs/showcase-games.jpg)
+
+## Files
+
+Open any `.html` file in `references/` directly in a browser to preview it.
+
+| Skill | File | What it covers |
+| --- | --- | --- |
+| `artifact-page` | [`SKILL.md`](skills/artifact-page/SKILL.md) | Core rules, dual-track maps, WebP compression, visual self-inspection |
+| | [`anti-ai-slop.html`](skills/artifact-page/references/anti-ai-slop.html) | Rendered bad-vs-good UI contrasts & 5 surface palettes |
+| | [`components-travel.html`](skills/artifact-page/references/components-travel.html) | MapLibre GL (Amap + Esri/OSRM/Google Maps), weather, FX |
+| | [`components-decision.html`](skills/artifact-page/references/components-decision.html) | Photo verdict cards, diff-only comparison matrix, 3-year TCO calc |
+| | [`components-data.html`](skills/artifact-page/references/components-data.html) | Left-controls/right-chart sandbox, scatter/dumbbell/waterfall SVG |
+| | [`components-utility.html`](skills/artifact-page/references/components-utility.html) | `.ics` calendar export, `.vcf` contact card, interactive explainers |
+| | [`charts.html`](skills/artifact-page/references/charts.html) · [`layouts.html`](skills/artifact-page/references/layouts.html) · [`3d.html`](skills/artifact-page/references/3d.html) · [`template.html`](skills/artifact-page/references/template.html) | Pure CSS charts, reading layouts, Three.js showcase, baseline page |
+| | [`example-trip.html`](skills/artifact-page/references/example-trip.html) · [`example-report.html`](skills/artifact-page/references/example-report.html) | Complete multi-day itinerary & data report examples |
+| `artifact-game` | [`SKILL.md`](skills/artifact-game/SKILL.md) | Engine choice, game feel, mobile WebView 60fps rules, one-thumb UX |
+| | [`game-juice.html`](skills/artifact-game/references/game-juice.html) | Fixed step, hitstop, `trauma²` shake, springs, pools, Web Audio |
+| | [`game-physics-2d.html`](skills/artifact-game/references/game-physics-2d.html) | Matter.js physics, safe merge queue, aim guide, danger line |
+| | [`game-3d-webgl.html`](skills/artifact-game/references/game-3d-webgl.html) | Three.js runner/driver, sunset sky shader, `FogExp2`, pooled track |
 
 ## License
 
