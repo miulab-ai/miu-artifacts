@@ -2,9 +2,18 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Two zero-dependency Agent Skills (`artifact-page` and `artifact-game`) plus 14 zero-build HTML references that turn generic AI webpages and laggy canvas toys into real, usable artifacts.
+Three lightweight, zero-dependency Agent Skills (`artifact-page`, `artifact-game`, and `artifact-video`) built around a single lesson from running 15+ same-model benchmarks:
 
-Full write-up with interactive comparisons: **[How to Get AI to Build Good Artifacts](https://miulab.ai/artifacts/)**
+> **Give frontier models atomic platform facts and a hard bad-example floor — never rigid positive templates.**
+
+In v1 we shipped 14 positive HTML reference templates (~192 KB) with preset layouts and fixed palettes. Same-model testing showed those positive templates capped the model's ceiling: pages converged toward the same handful of layouts, and rigid video templates forced flat 2D maps and browser slides instead of true 3D GPU rendering.
+
+In v2 we deleted all 14 positive HTML templates (**-92% skill footprint**), added `artifact-video`, and kept only:
+1. **Atomic platform & tooling facts** (China GCJ-02 vs overseas WGS-84 map tiles, Matter.js/Three.js, sprite-sheet normalization, free neural TTS with word timestamps, deterministic FFmpeg H.264/AAC encoding).
+2. **Concrete bad-example floors** (including the "Blue SaaS Dashboard" AI-slop fingerprint, iOS WKWebView 15fps traps, and fake-3D map/hardware video shortcuts).
+3. **Mandatory headless visual verification** before delivery.
+
+Full engineering note, telemetry charts, interactive before/after sliders, and playable demos: **[How to Get AI to Build Good Artifacts](https://miulab.ai/artifacts/)**
 
 ## Install
 
@@ -20,66 +29,57 @@ Or copy manually:
 git clone https://github.com/miulab-ai/miu-artifacts.git
 cp -R miu-artifacts/skills/artifact-page ~/.agents/skills/
 cp -R miu-artifacts/skills/artifact-game ~/.agents/skills/
+cp -R miu-artifacts/skills/artifact-video ~/.agents/skills/
 ```
 
-## Real Before vs. After Comparisons
+## What Unshackling Unlocks (Pages + Games + 3D Video)
 
-Every comparison below is a real page pair hosted live on `miulab.ai`—click both links to test the layout, sliders, and forms yourself.
+Once positive templates were removed, the exact same model autonomously picked Metal GPU SDF raymarching for a 3D hardware teardown, continuous 3D DEM terrain + 3D pins + neural voiceover for a Western Sichuan road-trip flythrough, and custom Shanghai Bund rooftop art for a mobile cat-catching game:
+
+![3D hardware teardown video, 3D Sichuan terrain flythrough video, and Shanghai Bund rooftop cat game](docs/showcase-v2-3modal.jpg)
+
+- **Watch live 3D videos & play new demos**: [miulab.ai/artifacts/#unshackled-en](https://miulab.ai/artifacts/#unshackled-en)
+- **Playable games**: [Bund Rooftop Cat Catcher ↗](https://miulab.ai/artifacts/demos/zh/games/bund-cat/) · [Party Card Club ↗](https://miulab.ai/artifacts/demos/zh/party-cards/) · [Merge Cats ↗](https://miulab.ai/artifacts/demos/en/games/merge-cats/) · [Midnight Ramen Stand ↗](https://miulab.ai/artifacts/demos/en/games/survivor/) · [Golden Hour Coastal Run ↗](https://miulab.ai/artifacts/demos/en/games/coastal-drive/)
+
+## 4 Real Page Before / After Comparisons
+
+Every pair below is live and interactive on `miulab.ai` — open both sides, drag sliders, and resize to phone width:
 
 ### 1. Product Buying Guide (Home Espresso Machines)
-- **Before**: dark hero banner, 5 pill nav links, 4 summary boxes, preamble copy, text-only cards with zero product photos.
-- **After**: real machine photos right inside above-the-fold verdict cards, prices, one pro and one con each, diff-only spec table, 3-year cost calculator.
-- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/espresso-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/espresso-after/)
+- **Before**: Dark hero banner, five pill nav links, four KPI boxes, and two preamble paragraphs push real machine photos past 1,190px.
+- **After**: Opens straight into real machine photos, prices, one pro/con, a diff-only spec table, and a 3-year total-cost calculator.
+- **Live demos**: [Before ↗](https://miulab.ai/artifacts/demos/en/espresso-before/) · [After ↗](https://miulab.ai/artifacts/demos/en/espresso-after/)
 
-![Before and after: Home Espresso Machine Buying Guide](docs/en/compare-espresso.jpg)
+![Espresso buying guide before and after](docs/en/compare-espresso.jpg)
 
 ### 2. Event Invitation (30th Birthday Winter Supper)
-- **Before**: dark pine bg, four nested high-radius white cards, translucent badge over the photo, fake CSS red wax seal, raw `.ics` jargon on the button.
-- **After**: one continuous sheet of warm cotton paper, hairline dividers, unobstructed candlelit photo, crisp 2px button and underline RSVP form.
-- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/invite-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/invite-after/)
+- **Before**: Four nested white cards floating on dark pine, a badge stamped over the photo, a fake wax seal, and raw `.ics` copy on buttons.
+- **After**: One continuous cotton-paper sheet, crisp hairline rules, unobstructed candlelit photo, and clean calendar export.
+- **Live demos**: [Before ↗](https://miulab.ai/artifacts/demos/en/invite-before/) · [After ↗](https://miulab.ai/artifacts/demos/en/invite-after/)
 
-![Before and after: Winter Supper Invitation](docs/en/compare-invite.jpg)
+![Winter supper invitation before and after](docs/en/compare-invite.jpg)
 
 ### 3. Interactive Concept Explainer (Transformer Self-Attention)
-- **Before**: fake macOS three-color dots, colorful Q/K/V pill chips, nested lab card pushing the diagram off-screen, same attention weights drawn three times.
-- **After**: clean Distill-style typography, interactive attention arcs immediately above the fold, matrix math collapsed in `<details>`.
-- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/attention-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/attention-after/)
+- **Before**: Fake macOS traffic-light dots, colorful Q/K/V pills, and a nested lab box bury the first diagram below a full screen.
+- **After**: Clickable tokens and attention arcs directly below the title, with matrix derivation tucked inside `<details>`.
+- **Live demos**: [Before ↗](https://miulab.ai/artifacts/demos/en/attention-before/) · [After ↗](https://miulab.ai/artifacts/demos/en/attention-after/)
 
-![Before and after: Transformer Self-Attention Explainer](docs/en/compare-attention.jpg)
+![Self-Attention explainer before and after](docs/en/compare-attention.jpg)
 
-### 4. Financial Sensitivity Sandbox (Single-SKU P&L Model)
-- **Before**: stacked kickers (`UNIT ECONOMICS`, `CHART 1`), amber summary box repeating the same 4 KPIs shown below it, heatmap pushed off-screen.
-- **After**: single header row with presets, zero KPI duplication, all 10 sliders pinned beside both the live GMV waterfall and sensitivity heatmap.
-- **Live demos**: [Open Before ↗](https://miulab.ai/artifacts/demos/en/pnl-before/) · [Open After ↗](https://miulab.ai/artifacts/demos/en/pnl-after/)
+### 4. Interactive Financial Model (Single-SKU P&L Sandbox)
+- **Before**: Duplicated KPI summaries push the sensitivity heatmap off-screen whenever you drag sliders.
+- **After**: Zero KPI duplication; 10 sliders stay pinned on the left while the waterfall chart and Return × ROI heatmap update beside them.
+- **Live demos**: [Before ↗](https://miulab.ai/artifacts/demos/en/pnl-before/) · [After ↗](https://miulab.ai/artifacts/demos/en/pnl-after/)
 
-![Before and after: Single-SKU P&L Sensitivity Model](docs/en/compare-pnl.jpg)
+![Single-SKU P&L model before and after](docs/en/compare-pnl.jpg)
 
-## Playable Mobile Games (`artifact-game`)
+## What's Inside
 
-Matter.js 2D rigid bodies, Canvas 2D with object pools, and Three.js 3D WebGL—built with hitstop, `trauma²` screen shake, squash-and-stretch springs, pentatonic Web Audio synth, one-thumb controls, and offscreen pre-rendering for locked 60fps in mobile WebViews.
-
-- **Play live**: [Merge Cats ↗](https://miulab.ai/artifacts/demos/en/games/merge-cats/) · [Midnight Ramen Stand ↗](https://miulab.ai/artifacts/demos/en/games/survivor/) · [Golden Hour Coastal Run ↗](https://miulab.ai/artifacts/demos/en/games/coastal-drive/)
-
-![Three playable mobile portrait games](docs/en/showcase-games.jpg)
-
-## Files
-
-Open any `.html` file in `references/` directly in a browser to preview it.
-
-| Skill | File | What it covers |
+| Skill | Files | Focus |
 | --- | --- | --- |
-| `artifact-page` | [`SKILL.md`](skills/artifact-page/SKILL.md) | Core rules, dual-track maps, WebP compression, visual self-inspection |
-| | [`anti-ai-slop.html`](skills/artifact-page/references/anti-ai-slop.html) | Bad-vs-good UI contrasts & 5 physical-surface palettes |
-| | [`components-travel.html`](skills/artifact-page/references/components-travel.html) | MapLibre GL (Amap + Esri/OSRM/Google Maps), weather, FX |
-| | [`components-decision.html`](skills/artifact-page/references/components-decision.html) | Photo verdict cards, diff-only comparison matrix, 3-year TCO calc |
-| | [`components-data.html`](skills/artifact-page/references/components-data.html) | Left-controls/right-chart sandbox, scatter/dumbbell/waterfall SVG |
-| | [`components-utility.html`](skills/artifact-page/references/components-utility.html) | `.ics` calendar export, `.vcf` contact card, interactive explainers |
-| | [`charts.html`](skills/artifact-page/references/charts.html) · [`layouts.html`](skills/artifact-page/references/layouts.html) · [`3d.html`](skills/artifact-page/references/3d.html) · [`template.html`](skills/artifact-page/references/template.html) | Pure CSS charts, reading layouts, Three.js showcase, baseline page |
-| | [`example-trip.html`](skills/artifact-page/references/example-trip.html) · [`example-report.html`](skills/artifact-page/references/example-report.html) | Complete multi-day itinerary & data report examples |
-| `artifact-game` | [`SKILL.md`](skills/artifact-game/SKILL.md) | Engine choice, game feel, mobile WebView 60fps rules, one-thumb UX |
-| | [`game-juice.html`](skills/artifact-game/references/game-juice.html) | Fixed step, hitstop, `trauma²` shake, springs, pools, Web Audio |
-| | [`game-physics-2d.html`](skills/artifact-game/references/game-physics-2d.html) | Matter.js physics, safe merge queue, aim guide, danger line |
-| | [`game-3d-webgl.html`](skills/artifact-game/references/game-3d-webgl.html) | Three.js runner/driver, sunset sky shader, `FogExp2`, pooled track |
+| `artifact-page` | [`SKILL.md`](skills/artifact-page/SKILL.md) | Dual-track China/overseas map tile facts, WebP hygiene, optional brand contrast rules, Blue SaaS Dashboard anti-pattern & bad-example floor, 390px/1100px visual verification |
+| `artifact-game` | [`SKILL.md`](skills/artifact-game/SKILL.md) · [`sprite_normalize.py`](skills/artifact-game/scripts/sprite_normalize.py) | Matter.js 2D, Three.js 3D WebGL, sprite-sheet grid slicing & baseline anchor normalization, iOS WKWebView 60fps & touch/state redlines |
+| `artifact-video` | [`SKILL.md`](skills/artifact-video/SKILL.md) | Free neural TTS + word timestamps (`edge-tts`), deterministic frame-stepping + H.264/AAC/-16 LUFS encoding, free choice of renderer (HTML/GSAP, Metal GPU shaders, 3D DEM), bad-film floor |
 
 ## License
 
