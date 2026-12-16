@@ -11,11 +11,11 @@ Give the model atomic audio, TTS, and deterministic video-encoding facts plus a 
 
 - **Neural Voiceover + Word-Level Timestamps**:
   - `edge-tts` provides free, keyless neural voices with word/sentence boundary timestamps across Chinese (`zh-CN-XiaoyiNeural`, `zh-CN-XiaoxiaoNeural`, `zh-CN-YunxiNeural`, `zh-CN-YunyangNeural`, `zh-HK-HiuMaanNeural`, `zh-TW-HsiaoChenNeural`) and English/multilingual (`en-US-AndrewMultilingualNeural`, `en-US-AvaMultilingualNeural`, `en-US-EmmaMultilingualNeural`) voices. High concurrency may hit temporary rate limits; macOS `say` works offline as a fallback.
-  - Trim leading/trailing silence (`silenceremove`) and shift timestamps accordingly so narration starts tightly on beat 1.
+  - FFmpeg `silenceremove` can trim pauses. Trimming leading silence changes the time origin for subtitles.
 - **Deterministic Frame-Stepping (When Using HTML / Canvas / WebGL)**:
-  - Expose a deterministic `seek(t)` hook (supporting `async seek(t)` for tile/texture loads) and drive rendering frame-by-frame via headless Chromium piped directly into FFmpeg rather than real-time screen capture (prevents dropped frames and clock drift).
-  - Encode final output as **H.264 (`libx264`, `-pix_fmt yuv420p`) + AAC + `-movflags +faststart`** so every mobile browser, iOS, Android, and messaging app plays it instantly.
-  - Mix voiceover + BGM/SFX with sidechain ducking and normalize integrated loudness around **-16 LUFS** (`loudnorm`) with zero clipping.
+  - A deterministic `seek(t)` hook lets Chromium render individual frames for FFmpeg. An async hook can wait for tiles or textures.
+  - H.264 (`libx264`, `-pix_fmt yuv420p`) and AAC are widely supported on mobile. `-movflags +faststart` moves MP4 metadata to the front for progressive playback.
+  - Sidechain ducking can lower music during speech. FFmpeg `loudnorm` supports integrated loudness targets such as -16 LUFS.
 - **Native GPU / Custom Pipelines**:
   - On macOS/Apple Silicon or Linux GPU hosts, native `swiftc`/`clang++` (Metal/OpenGL shaders), Python (`numpy`/`PIL`/elevation DEM tiles), image generation, and FFmpeg filtergraphs are all fair game when the subject calls for true 3D lighting, volumetric atmosphere, or continuous 3D terrain.
 

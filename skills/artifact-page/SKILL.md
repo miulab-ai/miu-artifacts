@@ -14,8 +14,8 @@ Give the model atomic platform facts and a hard bad-example floor—never a rigi
   - **Mainland China (GCJ-02)**: AMap keyless raster tiles `https://webrd0{1..4}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}` (satellite `webst01.is.autonavi.com/appmaptile?style=6&...`) + AMap navigation deep links (`uri.amap.com`).
   - **Outside China (WGS-84, never AMap)**: Esri keyless `World_Street_Map` / `World_Imagery` tiles (`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, `CORS: *`) + OSRM routes + Google Maps links. Avoid OSM official tiles (HTTP 418 without custom UA), CARTO (missing-key watermarks), and remote OpenFreeMap vector styles (frequent timeouts).
 - **Real Media & Payload Hygiene**:
-  - Use real photos for physical products, venues, travel spots, and invitations, or purposefully generated visual assets—verify every image visually after download/generation.
-  - Compress images to WebP (e.g., max width 1080–1200px, quality ~76) before shipping so mobile pages open immediately.
+  - Photos document actual places or products. Generated illustrations can depict concepts but do not establish what a real location looks like.
+  - WebP compression can reduce mobile transfer size. Example settings for photographs are 1080–1200px wide at quality 76.
 - **Optional Brand Reference (Never Mandatory)**:
   - If your team or workspace provides a brand palette, treat it as an optional reference only—always prioritize the palette that fits the subject matter best. Enforce high contrast on bright/pastel accents (dark text on bright/warm light fills, never white text on lime/cream).
 - **Mandatory Dual-Viewport Self-Check**:
