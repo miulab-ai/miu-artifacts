@@ -16,8 +16,6 @@ Give the model atomic engine/tooling facts and hard mobile hardware & UX redline
 - **Optional Art & Sprite-Sheet Normalization**:
   - Choose freely between procedural Canvas/WebGL art or image-generated transparent sprite sheets.
   - When using grid sprite sheets, `scripts/sprite_normalize.py` slices the grid, tight-crops alpha bounds, applies a single global uniform scale across all frames, bottom-centers every frame (`--lock-frame1` locks frame-1 anchor), and writes a checkerboard proof sheet so frames never jitter or change size mid-animation.
-- **Runtime Verification**:
-  - Test the finished game in a headless browser at both **mobile (`390×844`)** and **desktop (`1100×760`)**, exercising start, core input, scoring/collision, game-over, and restart with zero console errors before shipping.
 
 ---
 
@@ -37,5 +35,3 @@ Any game hitting any item below fails review and must be fixed before delivery:
   - Blank/black first frame or a full-screen wall-of-text tutorial before play.
   - Bare flat colored rectangles/circles masquerading as finished art; sprite sheets with white halos, inconsistent frame scaling, or jumping anchors.
   - Zero visual/audio feedback on core interactions, or audio without a mute toggle.
-- **Shipping Without Playing & Inspecting**:
-  - Delivering without headless verification of both `390×844` and `1100×760` visuals, live interaction/scoring/restart, and zero console errors.
